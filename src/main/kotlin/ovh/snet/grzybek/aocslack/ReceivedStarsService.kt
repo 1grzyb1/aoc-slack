@@ -9,13 +9,14 @@ class ReceivedStarsService(
     private val slackNotifier: SlackNotifier
 ) {
 
-    private var leaderBoard: LeaderBoard = leaderboardClient.getLeaderBoard()
+    // Fetched on the first scheduled run instead of at startup, so an AoC error
+    // doesn't crash the app into a restart loop that hammers the API.
+    private var leaderBoard: LeaderBoard? = null
 
     @Scheduled(cron = "\${aoc.slack.stars.cron:0 0/15 * * * ?}")
     fun notifyReceivedStarts() {
         val newLeaderBoard = leaderboardClient.getLeaderBoard()
-        val newStars = leaderBoard.findNewStars(newLeaderBoard)
-        notifySlack(newStars)
+        leaderBoard?.let { notifySlack(it.findNewStars(newLeaderBoard)) }
         leaderBoard = newLeaderBoard
     }
 
