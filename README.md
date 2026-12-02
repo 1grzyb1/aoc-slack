@@ -32,10 +32,13 @@ docker run -e AOC_SLACK_LEADERBOARD_ID=<leaderboard_id> \
            -e AOC_SLACK_SESSION=<aoc_session> \
            -e AOC_SLACK_WEBHOOK_URL=<slack_app_webhook_url> \
            -d \
-           1grzyb1/aoc-slack:latest
+           1grzyb1/aoc-slack:<commit_sha>
 ```
 
-or use example `docker-compose.yml`. Pass there your variables and just run `docker-compose up -d`
+Images are tagged with the full SHA of the commit they were built from (there is no `latest` tag),
+pick one from [Docker Hub](https://hub.docker.com/r/1grzyb1/aoc-slack/tags).
+
+or use example `docker-compose.yml`. Pass there your variables and just run `docker compose up -d`
 
 #### Properties description
 

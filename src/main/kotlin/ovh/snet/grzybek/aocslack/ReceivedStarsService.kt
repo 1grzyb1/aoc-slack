@@ -20,6 +20,9 @@ class ReceivedStarsService(
     }
 
     fun notifySlack(stars: List<LeaderBoard.Star>) {
+        if (stars.isEmpty()) {
+            return
+        }
         val text = stars.joinToString("\n") { it.getMessage() }
         slackNotifier.sendSlackMessage(text)
     }

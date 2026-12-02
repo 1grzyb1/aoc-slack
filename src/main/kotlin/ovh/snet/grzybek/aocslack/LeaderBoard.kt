@@ -2,8 +2,8 @@ package ovh.snet.grzybek.aocslack
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import com.fasterxml.jackson.annotation.JsonProperty
-import com.fasterxml.jackson.databind.PropertyNamingStrategies
-import com.fasterxml.jackson.databind.annotation.JsonNaming
+import tools.jackson.databind.PropertyNamingStrategies
+import tools.jackson.databind.annotation.JsonNaming
 
 @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy::class)
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -46,7 +46,8 @@ data class LeaderBoard(val ownerId: Int, val event: String, val members: Map<Str
         val stars: Int,
         @JsonProperty("local_score")
         val localScore: Int,
-        val globalScore: Int,
+        @JsonProperty("global_score")
+        val globalScore: Int = 0,
         @JsonProperty("last_star_ts")
         val lastStarTs: Long,
         @JsonProperty("completion_day_level")
@@ -54,12 +55,8 @@ data class LeaderBoard(val ownerId: Int, val event: String, val members: Map<Str
     ) {
 
         @JsonIgnoreProperties
-        fun getMemberName(): String {
-            if (name != null) {
-                return name
-            }
-            return "Anonymous user #${id}"
-        }
+        fun getMemberName(): String =
+            (name ?: "Anonymous user #$id").escapeSlack()
 
         fun getLocalScoreMessage(place: Int): String {
             return "${place}) *${getMemberName()}* ${localScore}\n"
@@ -70,7 +67,12 @@ data class LeaderBoard(val ownerId: Int, val event: String, val members: Map<Str
         }
 
 
-        data class Level(val getStarTs: Long, val starIndex: Long)
+        data class Level(
+            @JsonProperty("get_star_ts")
+            val getStarTs: Long,
+            @JsonProperty("star_index")
+            val starIndex: Long
+        )
     }
 
     data class Star(val member: String, val day: Int, val star: Int) {

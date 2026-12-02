@@ -54,6 +54,15 @@ class LeaderBoardTest {
         assertThat(stars).hasSize(0)
     }
 
+    @Test
+    fun shouldEscapeSlackControlCharactersInMemberName() {
+        val member = createMember("<!channel> & <https://evil.example|click>", mapOf())
+        assertThat(member.getMemberName())
+            .isEqualTo("&lt;!channel&gt; &amp; &lt;https://evil.example|click&gt;")
+        assertThat(member.getStarMessage(1))
+            .isEqualTo("1) *&lt;!channel&gt; &amp; &lt;https://evil.example|click&gt;* 1\n")
+    }
+
     fun createLeaderBoardWithLevels(completionDayLevel: Map<String, Map<String, LeaderBoard.Member.Level>>): LeaderBoard {
         return createLeaderBoard(
             mapOf(
